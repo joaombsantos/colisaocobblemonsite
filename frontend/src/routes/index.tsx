@@ -5,6 +5,10 @@ import { Download } from "../pages/Download";
 import { Tournaments } from "../pages/Tournaments";
 import { Wiki } from "../pages/Wiki";
 import { Cart } from "../pages/Cart";
+import { AdminLogin } from "@/pages/AdminLogin";
+import { AdminDashboard } from "@/pages/AdminDashboard";
+import { AdminProducts } from "@/pages/AdminProducts";
+import { AdminPromotions } from "@/pages/AdminPromotions";
 
 export function IndexRoutes() {
     return (
@@ -15,6 +19,12 @@ export function IndexRoutes() {
             <Route path="/tournaments" element={<Tournaments />} />
             <Route path="/wiki" element={<Wiki />} />
             <Route path="/carrinho" element={<Cart />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+
+            <Route path="/admin/produtos" element={<AdminProducts />} />
+            <Route path="/admin/promocoes" element={<AdminPromotions />} />
+            {/* <Route path="/admin/wiki" element={<AdminWiki />} /> */}
         </Routes>
     )
 }
