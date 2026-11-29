@@ -3,7 +3,7 @@ import { createProductSchema, updateProductSchema } from "../schemas/productSche
 import { ProductController } from "../controllers/ProductController";
 import { validateSchema } from "../middlewares/validateResource";
 import { UserController } from "../controllers/UserController";
-import { verifyUserSchema } from "../schemas/userSchema";
+import { verifyUserSchema, signupSchema, loginSchema, updateUserSchema } from "../schemas/userSchema";
 import { getCartSchema, addItemSchema, updateItemQuantitySchema, removeItemSchema, clearCartSchema } from "../schemas/cartSchema";
 import { createPixPaymentSchema, createCardPaymentSchema } from "../schemas/paymentSchema"; // <-- Importe os schemas
 import { CartController } from "../controllers/CartController";
@@ -12,18 +12,30 @@ import { verifyApiKey } from "../middlewares/verifyApiKey";
 import { DeliveryController } from "../controllers/DeliveryController";
 import { PromotionController } from "../controllers/PromotionController";
 import { promotionSchema } from "../schemas/promotionSchema";
+import { verifyJwt } from "../middlewares/verifyJwt";
+import { OrderController } from "../controllers/OrderController";
 
 const router: Router = Router();
 
+// User routes (Players)
 router.post('/api/users/verify', validateSchema(verifyUserSchema), UserController.verifyNick);
 
+// Admin / Auth routes (Painel)
+router.post('/api/users/login', validateSchema(loginSchema), UserController.login);
+router.post('/api/users/signup'/* , verifyJwt */, verifyApiKey,validateSchema(signupSchema), UserController.signUp);
+router.get('/api/users', verifyJwt, UserController.getAllUsers);
+router.get('/api/users/:id', verifyJwt, UserController.getUser);
+router.put('/api/users/:id', verifyJwt, verifyApiKey,validateSchema(updateUserSchema), UserController.updateUser);
+router.delete('/api/users/me', verifyJwt, verifyApiKey,UserController.deleteOwnUser);
+router.delete('/api/users/:id', verifyJwt, verifyApiKey,UserController.deleteUser);
+
 // Product routes
-router.post('/api/products', verifyApiKey, validateSchema(createProductSchema), ProductController.createProduct);
+router.post('/api/products', verifyJwt, validateSchema(createProductSchema), ProductController.createProduct);
 router.get('/api/products', ProductController.getAllProducts);
 router.get('/api/products/:id', ProductController.getProductById);
 router.get('/api/products/category/:category', ProductController.getProductsByCategory);
-router.put('/api/products/:id', verifyApiKey, validateSchema(updateProductSchema), ProductController.updateProduct);
-router.delete('/api/products/:id', verifyApiKey, ProductController.deleteProduct);
+router.put('/api/products/:id', verifyJwt, validateSchema(updateProductSchema), ProductController.updateProduct);
+router.delete('/api/products/:id', verifyJwt, ProductController.deleteProduct);
 
 // Cart routes
 router.get("/api/cart/:nick", validateSchema(getCartSchema), CartController.getCart);
@@ -43,8 +55,15 @@ router.get("/api/commands/bulk", DeliveryController.getBulkPendingCommands);
 router.post("/api/commands/confirm", verifyApiKey, DeliveryController.completeDelivery);
 
 // Promotions
-router.post('/api/promotion', validateSchema(promotionSchema), verifyApiKey, PromotionController.createPromotion);
-router.delete('/api/promotion/:identifier', verifyApiKey, PromotionController.deletePromotion);
+router.post('/api/promotion', validateSchema(promotionSchema), verifyJwt, PromotionController.createPromotion);
+router.delete('/api/promotion/:identifier', verifyJwt, PromotionController.deletePromotion);
 router.get('/api/promotions/active', PromotionController.getActivePromotions);
+
+// Orders
+router.get('/api/orders', verifyJwt, OrderController.getAllOrders);
+router.get('/api/orders/revenue', verifyJwt, OrderController.getMonthlyRevenue);
+router.get('/api/orders/category-sales', verifyJwt, OrderController.getSalesByCategory);
+router.get('/api/orders/product-sales', verifyJwt, OrderController.getSalesByProduct);
+router.get('/api/orders/top-buyers', OrderController.getTopBuyers);
 
 export default router;

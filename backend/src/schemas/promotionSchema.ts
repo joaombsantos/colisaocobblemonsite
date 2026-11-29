@@ -2,29 +2,13 @@ import { z } from 'zod';
 
 export const promotionSchema = z.object({
     body: z.object({
-        category: z.string("A categoria é obrigatória.")
-            .min(1, "A categoria é obrigatória.")
-            .transform(val => val.toLowerCase())
-            .refine(val => ['vips', 'caixas', 'passes', 'all'].includes(val), {
-                message: "Categoria inválida. Use: vips, caixas, passes ou all."
-            }),
-
-        discount: z.coerce.number("O desconto é obrigatório e deve ser um número.")
-            .refine(val => val > 0 && val <= 100, {
-                message: "O desconto deve ser um número válido entre 1 e 100."
-            }),
-
-        time_days: z.coerce.number("dias deve ser um número.")
-            .int("dias deve ser um número inteiro.")
-            .nonnegative("dias deve ser um número maior ou igual a 0."),
-
-        time_hours: z.coerce.number("horas deve ser um número.")
-            .int("horas deve ser um número inteiro.")
-            .nonnegative("horas deve ser um número maior ou igual a 0."),
-
-        time_minutes: z.coerce.number("minutos deve ser um número.")
-            .int("minutos deve ser um número inteiro.")
-            .nonnegative("minutos deve ser um número maior ou igual a 0.")
-            .default(0),
+        category: z.enum(['all', 'vips', 'caixas', 'passes', 'ALL', 'VIPS', 'CAIXAS', 'PASSES'])
+            .transform((val) => val.toLowerCase()),
+        discount: z.number().min(1).max(99),
+        time_days: z.number().int().min(0).default(0),
+        time_hours: z.number().int().min(0).max(23).default(0),
+        time_minutes: z.number().int().min(0).max(59).default(0),
+    }).refine((data) => data.time_days > 0 || data.time_hours > 0 || data.time_minutes > 0, {
+        message: "A duração total deve ser maior que zero.",
     })
 });

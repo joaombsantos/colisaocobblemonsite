@@ -27,7 +27,31 @@ enum ProductCategory {
   PASSES
 }
 
+enum AccessLevel {
+  ADMIN
+  MEMBER
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  DELIVERED
+  CANCELED
+}
+
 // Models
+
+model User {
+  id          String      @id @default(uuid())
+  email       String      @unique
+  name        String
+  hash        String
+  salt        String
+  accessLevel AccessLevel
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
 
 model Product {
   id               String          @id @default(uuid())
@@ -41,7 +65,8 @@ model Product {
   command          String?
   requireOnline    Boolean         @default(false)
 
-  cartItems CartItem[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
 }
 
 model Promotion {
@@ -83,4 +108,28 @@ model DeliveryQueue {
   command   String
   server    ServerType
   createdAt DateTime   @default(now())
+}
+
+model Order {
+  id     String      @id @default(uuid())
+  nick   String
+  total  Decimal
+  status OrderStatus @default(PENDING)
+
+  items OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id       String  @id @default(uuid())
+  quantity Int
+  price    Decimal
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
 }

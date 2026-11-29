@@ -8,3 +8,5 @@ dist/
 .idea
 id_rsa_priv.pem
 docker-compose.yml
+keys/
+*.pem

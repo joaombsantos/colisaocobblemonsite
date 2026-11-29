@@ -147,12 +147,46 @@ export class PaymentController {
                 const playerNick = paymentInfo.metadata?.nick || paymentInfo.external_reference;
 
                 if (playerNick) {
+                    // 1. Busca o carrinho com os produtos originais
                     const cart = await prisma.cart.findUnique({
                         where: { nick: playerNick },
                         include: { items: { include: { product: true } } }
                     });
 
                     if (cart && cart.items.length > 0) {
+                        const cartTotal = await PaymentController.calculateCartTotal(playerNick);
+
+                        const rawProducts = cart.items.map(item => item.product);
+                        const productsWithPromo = await PromotionHelper.applyToProducts(rawProducts);
+
+                        await prisma.$transaction(async (tx) => {
+                            const newOrder = await tx.order.create({
+                                data: {
+                                    nick: playerNick,
+                                    total: cartTotal,
+                                    status: 'PAID'
+                                }
+                            });
+
+                            const orderItemsData = cart.items.map((cartItem) => {
+                                const processedProduct = productsWithPromo.find((p: any) => p.id === cartItem.productId);
+                                const finalPrice = processedProduct ? processedProduct.price : cartItem.product.price;
+
+                                return {
+                                    orderId: newOrder.id,
+                                    productId: cartItem.productId,
+                                    quantity: cartItem.quantity,
+                                    price: finalPrice
+                                };
+                            });
+
+                            await tx.orderItem.createMany({
+                                data: orderItemsData
+                            });
+
+                            console.log(`[FINANCEIRO] Pedido ${newOrder.id} salvo no histórico.`);
+                        });
+
                         await EmailService.sendPurchaseNotification(playerNick, cart.items);
                         console.log(`[PAGAMENTO APROVADO] Entregando itens para: ${playerNick}`);
 

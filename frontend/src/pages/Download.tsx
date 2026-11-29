@@ -46,7 +46,7 @@ export function Download() {
                                 <Button 
                                     label="Download Direto" 
                                     icon={FaDownload} 
-                                    destination="https://www.mediafire.com/file/zze1ktu8zx56rxp/modpack.zip/file"
+                                    destination="https://www.mediafire.com/file/rnn5lxdfjlda8cu/Modpack_Atualizado.zip/file"
                                     color="primary"
                                     className="w-full"
                                     fontSize="xl"
@@ -72,16 +72,16 @@ export function Download() {
                         className="border-primary/30"
                     >
                         <div className="flex flex-col gap-8 p-2">
-                            {/* <div className="flex justify-center">
+                            <div className="flex justify-center">
                                 <Button 
-                                    label="Download Modpack Mobile" 
+                                    label="Download Aplicativo Mobile" 
                                     icon={FaMobileAlt} 
-                                    destination="https://www.mediafire.com/file/t6mpzbaedui4syt/modpackcolisaocobblemonCELULAR1.0.4celularnew.zip/file"
-                                    color="primary"
+                                    destination="https://www.mediafire.com/file/3u43htquke8ihl5/colisao_cobblemon.apk/file"
+                                    color="button"
                                     className="w-full md:w-fit"
                                     fontSize="xl"
                                 />
-                            </div> */}
+                            </div>
 
                             <Box color="bg-black/20" className="p-4!">
                                 <h3 className="font-bold mb-4 flex items-center gap-2">
