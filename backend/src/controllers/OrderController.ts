@@ -57,38 +57,33 @@ export class OrderController {
     // ==========================================
     static async getTopBuyers(req: Request, res: Response) {
         try {
-            const { month, year } = req.query;
-            
-            const startDate = new Date(Number(year), Number(month) - 1, 1);
-            const endDate = new Date(Number(year), Number(month), 0, 23, 59, 59);
+            const limit = Number(req.query.limit) || 5;
 
-            const topBuyers = await prisma.order.groupBy({
+            const grouped = await prisma.order.groupBy({
                 by: ['nick'],
                 where: {
-                    status: 'PAID',
-                    createdAt: {
-                        gte: startDate,
-                        lte: endDate
-                    }
+                    status: { in: ['PAID', 'DELIVERED'] }
                 },
                 _sum: {
                     total: true
                 },
-                orderBy: {
-                    _sum: {
-                        total: 'desc'
-                    }
-                },
-                take: 10
+                _count: {
+                    id: true
+                }
             });
 
-            const formattedBuyers = topBuyers.map(buyer => ({
-                nick: buyer.nick,
-                totalSpent: buyer._sum.total
-            }));
+            const formatted = grouped
+                .map((item) => ({
+                    nick: item.nick,
+                    totalSpent: Number(item._sum.total || 0),
+                    ordersCount: Number(item._count.id || 0)
+                }))
+                .sort((a, b) => b.totalSpent - a.totalSpent)
+                .slice(0, limit);
 
-            return res.status(200).json(formattedBuyers);
+            return res.status(200).json(formatted);
         } catch (error: any) {
+            console.error('[ORDER] Erro em getTopBuyers:', error);
             return res.status(500).json({ message: error.message });
         }
     }
@@ -98,12 +93,12 @@ export class OrderController {
     // ==========================================
     static async getSalesByCategory(req: Request, res: Response) {
         try {
-            const { month, year } = req.query; 
+            const { month, year } = req.query;
 
             if (!month || !year) {
                 return res.status(400).json({ error: "Parâmetros 'month' e 'year' são obrigatórios." });
             }
-            
+
             const startDate = new Date(Number(year), Number(month) - 1, 1);
             const endDate = new Date(Number(year), Number(month), 0, 23, 59, 59);
 
@@ -126,10 +121,10 @@ export class OrderController {
 
             const salesByCategory = orderItems.reduce((acc: Record<string, number>, item) => {
                 const category = item.product.category;
-                
+
                 if (!acc[category]) acc[category] = 0;
                 acc[category] += item.quantity;
-                
+
                 return acc;
             }, {});
 
@@ -149,12 +144,12 @@ export class OrderController {
     // ==========================================
     static async getSalesByProduct(req: Request, res: Response) {
         try {
-            const { month, year } = req.query; 
+            const { month, year } = req.query;
 
             if (!month || !year) {
                 return res.status(400).json({ error: "Parâmetros 'month' e 'year' são obrigatórios." });
             }
-            
+
             const startDate = new Date(Number(year), Number(month) - 1, 1);
             const endDate = new Date(Number(year), Number(month), 0, 23, 59, 59);
 
@@ -177,7 +172,7 @@ export class OrderController {
 
             const salesByProductMap = orderItems.reduce((acc: any, item) => {
                 const productId = item.product.id;
-                
+
                 if (!acc[productId]) {
                     acc[productId] = {
                         productId: productId,
@@ -186,9 +181,9 @@ export class OrderController {
                         sells: 0
                     };
                 }
-                
+
                 acc[productId].sells += item.quantity;
-                
+
                 return acc;
             }, {});
 

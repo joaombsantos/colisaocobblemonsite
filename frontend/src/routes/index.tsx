@@ -9,6 +9,7 @@ import { AdminLogin } from "@/pages/AdminLogin";
 import { AdminDashboard } from "@/pages/AdminDashboard";
 import { AdminProducts } from "@/pages/AdminProducts";
 import { AdminPromotions } from "@/pages/AdminPromotions";
+import { AdminSales } from "@/pages/AdminSales";
 
 export function IndexRoutes() {
     return (
@@ -24,6 +25,7 @@ export function IndexRoutes() {
 
             <Route path="/admin/produtos" element={<AdminProducts />} />
             <Route path="/admin/promocoes" element={<AdminPromotions />} />
+            <Route path="/admin/vendas" element={<AdminSales/>} />
             {/* <Route path="/admin/wiki" element={<AdminWiki />} /> */}
         </Routes>
     )

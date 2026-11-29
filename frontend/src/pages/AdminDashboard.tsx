@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Package, Percent, BookOpen, LogOut, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Package, Percent, BookOpen, BarChart3, LogOut, ArrowRight, ShieldCheck } from 'lucide-react';
 import { Header } from '@/components/Header';
 
 interface AdminUser {
@@ -52,6 +52,13 @@ export function AdminDashboard() {
             badge: 'Ofertas'
         },
         {
+            title: 'Vendas',
+            description: 'Acompanhar o faturamento dos últimos meses, top compradores e vendas por produto.',
+            icon: BarChart3,
+            path: '/admin/vendas',
+            badge: 'Financeiro'
+        },
+        {
             title: 'Wiki',
             description: 'Editar guias, mecânicas do servidor, tutoriais e páginas informativas.',
             icon: BookOpen,
@@ -64,7 +71,7 @@ export function AdminDashboard() {
 
     return (
         <div className="py-12">
-            {<Header />}
+            <Header />
             <div className="min-h-[80vh] max-w-6xl mx-auto px-4 py-12">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-8 border-b border-secondary/20">
                     <div>
@@ -89,7 +96,7 @@ export function AdminDashboard() {
                     </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
                     {menuOptions.map((option) => {
                         const Icon = option.icon;
                         return (
