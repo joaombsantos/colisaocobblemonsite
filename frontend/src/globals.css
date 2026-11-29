@@ -157,3 +157,20 @@
     font-family: 'Montserrat', sans-serif;
   }
 }
+
+@keyframes nick-marquee {
+  0%, 15% {
+    transform: translateX(0%);
+  }
+  50%, 65% {
+    transform: translateX(calc(-100% + var(--container-width, 70px)));
+  }
+  85%, 100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-nick-marquee {
+  display: inline-block;
+  animation: nick-marquee 5s ease-in-out infinite;
+}

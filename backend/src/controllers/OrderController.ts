@@ -58,11 +58,22 @@ export class OrderController {
     static async getTopBuyers(req: Request, res: Response) {
         try {
             const limit = Number(req.query.limit) || 5;
+            const now = new Date();
+
+            const month = req.query.month ? Number(req.query.month) : now.getMonth() + 1;
+            const year = req.query.year ? Number(req.query.year) : now.getFullYear();
+
+            const startDate = new Date(year, month - 1, 1, 0, 0, 0, 0);
+            const endDate = new Date(year, month, 0, 23, 59, 59, 999);
 
             const grouped = await prisma.order.groupBy({
                 by: ['nick'],
                 where: {
-                    status: { in: ['PAID', 'DELIVERED'] }
+                    status: { in: ['PAID', 'DELIVERED'] },
+                    createdAt: {
+                        gte: startDate,
+                        lte: endDate
+                    }
                 },
                 _sum: {
                     total: true

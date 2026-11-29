@@ -1,13 +1,19 @@
 import { Header } from "../components/Header";
 import { Box } from "../components/Box";
 import { Input } from "../components/Input";
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "../components/Button";
 import { Dropdown } from "../components/Dropdown";
 import { Card } from "../components/Card";
 
 import storeBg from "../assets/store_background.webp";
-import { FaShoppingCart } from "react-icons/fa";
+import { FaShoppingCart, FaCrown } from "react-icons/fa";
+
+interface TopDonor {
+    nick: string;
+    totalSpent: number;
+    ordersCount: number;
+}
 
 function CountdownTimer({ expiresAt }: { expiresAt: string }) {
     const [timeLeft, setTimeLeft] = useState("");
@@ -39,12 +45,141 @@ function CountdownTimer({ expiresAt }: { expiresAt: string }) {
     return <span>{timeLeft}</span>;
 }
 
+function ScrollingNick({ nick }: { nick: string }) {
+    const containerRef = React.useRef<HTMLDivElement>(null);
+    const textRef = React.useRef<HTMLSpanElement>(null);
+    const [overflowPx, setOverflowPx] = useState(0);
+
+    useEffect(() => {
+        const measure = () => {
+            if (containerRef.current && textRef.current) {
+                const diff = textRef.current.scrollWidth - containerRef.current.clientWidth;
+                setOverflowPx(diff > 0 ? diff : 0);
+            }
+        };
+
+        measure();
+        window.addEventListener("resize", measure);
+        return () => window.removeEventListener("resize", measure);
+    }, [nick]);
+
+    return (
+        <div
+            ref={containerRef}
+            title={nick}
+            className="w-full overflow-hidden whitespace-nowrap px-0.5 mb-1.5"
+        >
+            <span
+                ref={textRef}
+                style={
+                    overflowPx > 0
+                        ? ({
+                              "--container-width": `${containerRef.current?.clientWidth || 70}px`
+                          } as React.CSSProperties)
+                        : undefined
+                }
+                className={`font-title text-[10px] lg:text-xs text-foreground font-bold inline-block ${
+                    overflowPx > 0 ? "animate-nick-marquee" : "w-full text-center"
+                }`}
+            >
+                {nick}
+            </span>
+        </div>
+    );
+}
+
+function TopDonorsPodium({ donors }: { donors: TopDonor[] }) {
+    if (!donors || donors.length === 0) return null;
+
+    const podiumSlots = [
+        {
+            donor: donors[1],
+            rank: 2,
+            medalColor: "border-slate-300",
+            badgeBg: "bg-slate-400 text-slate-950",
+            pedestalHeight: "h-11",
+            avatarSize: "w-10 h-10"
+        },
+        {
+            donor: donors[0],
+            rank: 1,
+            medalColor: "border-amber-400",
+            badgeBg: "bg-amber-400 text-amber-950",
+            pedestalHeight: "h-16",
+            avatarSize: "w-12 h-12"
+        },
+        {
+            donor: donors[2],
+            rank: 3,
+            medalColor: "border-amber-700",
+            badgeBg: "bg-amber-700 text-white",
+            pedestalHeight: "h-8",
+            avatarSize: "w-10 h-10"
+        }
+    ];
+
+    return (
+        <div className="w-full pt-6 border-t border-secondary/20 animate-in fade-in duration-500">
+            <div className="flex flex-col items-center text-center">
+                <div className="flex items-center justify-center gap-1.5 text-amber-400 mb-1">
+                    <FaCrown className="w-4 h-4 shrink-0" />
+                    <span className="font-title text-base lg:text-lg text-primary whitespace-nowrap">
+                        Top Doadores
+                    </span>
+                </div>
+                <p className="text-[11px] font-body text-foreground/60 mb-4 leading-tight">
+                    Maiores apoiadores do servidor
+                </p>
+
+                <div className="w-full grid grid-cols-3 items-end gap-1.5 pt-2">
+                    {podiumSlots.map(({ donor, rank, medalColor, badgeBg, pedestalHeight, avatarSize }) => {
+                        if (!donor) {
+                            return <div key={rank} className="flex flex-col items-center opacity-0 pointer-events-none" />;
+                        }
+
+                        return (
+                            <div key={donor.nick} className="min-w-0 flex flex-col items-center">
+                                <div className="relative mb-1.5 flex flex-col items-center">
+                                    {rank === 1 && (
+                                        <FaCrown className="w-3.5 h-3.5 text-amber-400 mb-1 animate-bounce" />
+                                    )}
+                                    <img
+                                        src={`https://mineskin.eu/helm/${donor.nick}/100.png`}
+                                        alt={`Skin de ${donor.nick}`}
+                                        className={`${avatarSize} aspect-square shrink-0 object-cover rounded-lg shadow-md border-2 ${medalColor} p-0.5 bg-white/10 transition-transform hover:scale-105`}
+                                    />
+                                    <span
+                                        className={`-mt-2 px-1.5 py-0.2 rounded-full text-[9px] font-bold shadow leading-tight ${badgeBg}`}
+                                    >
+                                        #{rank}
+                                    </span>
+                                </div>
+
+                                <ScrollingNick nick={donor.nick} />
+
+                                <div
+                                    className={`w-full ${pedestalHeight} rounded-t-lg border-t-2 border-x border-secondary/30 bg-linear-to-b from-button/25 to-secondary/10 flex items-center justify-center`}
+                                >
+                                    <span className="font-title text-xs lg:text-sm font-bold text-foreground/80">
+                                        {rank}º
+                                    </span>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function Store() {
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3333";
 
     const [nick, setNick] = useState("");
     const [isSubmitted, setIsSubmitted] = useState(false);
     const [promotions, setPromotions] = useState<any[]>([]);
+    const [topDonors, setTopDonors] = useState<TopDonor[]>([]);
 
     useEffect(() => {
         const nickSalvo = localStorage.getItem("@colisao:nick");
@@ -53,6 +188,23 @@ export function Store() {
             setIsSubmitted(true);
         }
     }, []);
+
+    useEffect(() => {
+        const fetchTopDonors = async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/orders/top-buyers?limit=3`);
+                if (response.ok) {
+                    const data = await response.json();
+                    setTopDonors(Array.isArray(data) ? data : []);
+                }
+            } catch (err) {
+                console.error("Erro ao buscar top doadores:", err);
+            }
+        };
+    
+        fetchTopDonors();
+        
+    }, [API_URL]);
 
     useEffect(() => {
         const fetchPromotions = async () => {
@@ -187,7 +339,7 @@ export function Store() {
         >
             <Header />
 
-            <div className="w-full max-w-4xl mx-auto py-32 px-6 flex flex-col items-center gap-8">
+            <div className="w-full max-w-4xl mx-auto pt-32 pb-12 px-6 flex flex-col items-center gap-8">
                 <Box color="bg-background/95 shadow-xl" className="transition-all duration-500">
                     {!isSubmitted ? (
                         <div className="w-full flex flex-col items-center animate-in fade-in zoom-in duration-300">
@@ -247,6 +399,8 @@ export function Store() {
                     )}
                 </Box>
 
+
+
                 {isSubmitted && (
                     <div className="w-full flex justify-center md:justify-center animate-in fade-in slide-in-from-bottom-4 duration-500">
                         <Button
@@ -273,7 +427,7 @@ export function Store() {
                                     onChange={(e) => setSelectedServer(e.target.value)}
                                 />
 
-                                <nav className="flex flex-col gap-2 w-full mt-4">
+                                <nav className="flex flex-col gap-2 w-full mt-4 pb-8">
                                     {categories.map((cat) => {
                                         const catKey = categoryMap[cat];
 
@@ -290,8 +444,8 @@ export function Store() {
                                                 className={`
                                                 w-full px-4 py-3 rounded-xl font-body font-bold transition-all flex items-center justify-between gap-2
                                                 ${activeCategories === cat
-                                                ? "bg-button text-bright_text shadow-md"
-                                                : "hover:bg-secondary/20 text-foreground/75"}
+                                                        ? "bg-button text-bright_text shadow-md"
+                                                        : "hover:bg-secondary/20 text-foreground/75"}
                                             `}
                                             >
                                                 <span className="text-left">{cat}</span>
@@ -306,6 +460,8 @@ export function Store() {
                                         );
                                     })}
                                 </nav>
+
+                                <TopDonorsPodium donors={topDonors} />
                             </Box>
                         </aside>
 

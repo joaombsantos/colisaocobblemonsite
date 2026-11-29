@@ -71,7 +71,7 @@ export function AdminSales() {
         try {
             const [revRes, buyersRes, catRes, prodRes] = await Promise.all([
                 fetch(`${apiUrl}/api/orders/revenue`, { headers }),
-                fetch(`${apiUrl}/api/orders/top-buyers?limit=5`, { headers }),
+                fetch(`${apiUrl}/api/orders/top-buyers?month=${month}&year=${year}&limit=5`, { headers }),
                 fetch(`${apiUrl}/api/orders/category-sales?month=${month}&year=${year}`, { headers }),
                 fetch(`${apiUrl}/api/orders/product-sales?month=${month}&year=${year}`, { headers })
             ]);
