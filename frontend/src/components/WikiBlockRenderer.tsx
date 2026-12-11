@@ -35,7 +35,7 @@ export function WikiBlockRenderer({ blocks, apiUrl }: WikiBlockRendererProps) {
                         return (
                             <h2
                                 key={block.id}
-                                className="clear-both pt-6 pb-2 font-title text-xl md:text-2xl text-primary border-b border-secondary/25"
+                                className="clear-both pt-6 pb-2 font-body font-bold text-2xl md:text-3xl text-primary border-b border-secondary/25"
                             >
                                 {block.text}
                             </h2>
@@ -45,7 +45,7 @@ export function WikiBlockRenderer({ blocks, apiUrl }: WikiBlockRendererProps) {
                         return (
                             <h3
                                 key={block.id}
-                                className="clear-both pt-4 font-title text-lg text-foreground"
+                                className="clear-both font-body pt-4 text-lg text-foreground"
                             >
                                 {block.text}
                             </h3>

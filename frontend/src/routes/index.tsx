@@ -10,6 +10,7 @@ import { AdminProducts } from "@/pages/AdminProducts";
 import { AdminPromotions } from "@/pages/AdminPromotions";
 import { AdminSales } from "@/pages/AdminSales";
 import { WikiPage } from "@/pages/WikiPage";
+import { AdminWiki } from "@/pages/AdminWiki";
 
 export function IndexRoutes() {
     return (
@@ -27,7 +28,7 @@ export function IndexRoutes() {
             <Route path="/admin/produtos" element={<AdminProducts />} />
             <Route path="/admin/promocoes" element={<AdminPromotions />} />
             <Route path="/admin/vendas" element={<AdminSales />} />
-            {/* <Route path="/admin/wiki" element={<AdminWiki />} /> */}
+            <Route path="/admin/wiki" element={<AdminWiki />} />
         </Routes>
     )
 }

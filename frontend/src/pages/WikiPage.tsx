@@ -165,7 +165,7 @@ export function WikiPage() {
                                             <BookOpen className="h-4 w-4" />
                                             Guia Oficial do Servidor
                                         </span>
-                                        <h1 className="font-title text-2xl md:text-3xl text-primary">
+                                        <h1 className="font-body font-bold text-3xl md:text-4xl text-primary">
                                             Wiki Colisão Cobblemon
                                         </h1>
                                         <p className="font-body text-base md:text-lg text-foreground/80 leading-relaxed max-w-3xl">
@@ -176,7 +176,7 @@ export function WikiPage() {
                                     </header>
 
                                     <section className="space-y-4">
-                                        <h2 className="font-title text-xl text-primary">
+                                        <h2 className="font-body font-bold text-2xl text-primary">
                                             Tópicos principais
                                         </h2>
                                         {tree.length === 0 && !loadingTree ? (
@@ -194,8 +194,8 @@ export function WikiPage() {
                                                             className="group rounded-xl border border-secondary/30 bg-secondary/10 p-5 transition-all hover:border-button hover:bg-secondary/20 shadow-sm"
                                                         >
                                                             <div className="flex items-center justify-between gap-2">
-                                                                <span className="flex items-center gap-2 font-title text-sm md:text-base text-foreground group-hover:text-primary">
-                                                                    <Folder className="h-4 w-4 shrink-0 text-primary" />
+                                                                <span className="flex items-center gap-2 font-body font-bold text-m md:text-xl text-foreground group-hover:text-primary">
+                                                                    <Folder className="h-5 w-5 shrink-0 text-primary" />
                                                                     {topic.title}
                                                                 </span>
                                                                 <span className="shrink-0 font-body text-xs text-foreground/55">
@@ -219,7 +219,7 @@ export function WikiPage() {
 
                                     {mostViewed.length > 0 && (
                                         <section className="space-y-4">
-                                            <h2 className="font-title text-xl text-primary">
+                                            <h2 className="font-body font-bold text-2xl text-primary">
                                                 Mais acessados
                                             </h2>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -241,8 +241,8 @@ export function WikiPage() {
                                                                 {item.views} {item.views === 1 ? "acesso" : "acessos"}
                                                             </span>
                                                         </div>
-                                                        <h3 className="mt-1.5 flex items-center gap-2 font-title text-sm md:text-base text-foreground group-hover:text-primary">
-                                                            <FileText className="h-4 w-4 shrink-0 text-foreground/50 group-hover:text-primary" />
+                                                        <h3 className="mt-1.5 flex items-center gap-2 font-body font-bold text-m md:text-xl text-foreground group-hover:text-primary">
+                                                            <FileText className="h-5 w-5 shrink-0 text-foreground/50 group-hover:text-primary" />
                                                             {item.title}
                                                         </h3>
                                                         {item.summary && (

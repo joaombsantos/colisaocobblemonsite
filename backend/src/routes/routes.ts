@@ -69,18 +69,18 @@ router.get('/api/orders/product-sales', verifyJwt, OrderController.getSalesByPro
 router.get('/api/orders/top-buyers', OrderController.getTopBuyers);
 
 // Wiki
-router.get("/tree", WikiController.getTree);
-router.get("/most-viewed", WikiController.getMostViewed);
-router.get("/media", WikiController.listMedia);
+router.get("/api/wiki/tree", WikiController.getTree);
+router.get("/api/wiki/most-viewed", WikiController.getMostViewed);
+router.get("/api/wiki/media", WikiController.listMedia);
 router.post(
-    "/media/:topicId",
+    "/api/wiki/media/:topicId",
     verifyJwt,
     wikiImageUpload.single("image"),
     WikiController.uploadMedia
 );
-router.get("/:slug", WikiController.getBySlug);
-router.post("/", verifyJwt, WikiController.create);
-router.patch("/:id", verifyJwt, WikiController.update);
-router.delete("/:id", verifyJwt, WikiController.remove);
+router.get("/api/wiki/:slug", WikiController.getBySlug);
+router.post("/api/wiki", verifyJwt, WikiController.create);
+router.patch("/api/wiki/:id", verifyJwt, WikiController.update);
+router.delete("/api/wiki/:id", verifyJwt, WikiController.remove);
 
 export default router;
