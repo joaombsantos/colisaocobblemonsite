@@ -147,7 +147,6 @@ export class PaymentController {
                 const playerNick = paymentInfo.metadata?.nick || paymentInfo.external_reference;
 
                 if (playerNick) {
-                    // 1. Busca o carrinho com os produtos originais
                     const cart = await prisma.cart.findUnique({
                         where: { nick: playerNick },
                         include: { items: { include: { product: true } } }

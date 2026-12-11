@@ -133,3 +133,26 @@ model OrderItem {
   productId String
   product   Product @relation(fields: [productId], references: [id])
 }
+
+model WikiTopic {
+  id       String  @id @default(uuid())
+  title    String
+  slug     String  @unique
+  icon     String?
+  order    Int     @default(0)
+  isFolder Boolean @default(true) 
+
+  parentId String?
+  parent   WikiTopic?  @relation("WikiHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  children WikiTopic[] @relation("WikiHierarchy")
+
+  content   Json?   
+  summary   String? @db.Text
+  published Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([order])
+}

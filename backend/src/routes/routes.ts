@@ -14,6 +14,8 @@ import { PromotionController } from "../controllers/PromotionController";
 import { promotionSchema } from "../schemas/promotionSchema";
 import { verifyJwt } from "../middlewares/verifyJwt";
 import { OrderController } from "../controllers/OrderController";
+import { WikiController } from "../controllers/WikiController";
+import { wikiImageUpload } from "../config/wikiUpload";
 
 const router: Router = Router();
 
@@ -65,5 +67,20 @@ router.get('/api/orders/revenue', verifyJwt, OrderController.getMonthlyRevenue);
 router.get('/api/orders/category-sales', verifyJwt, OrderController.getSalesByCategory);
 router.get('/api/orders/product-sales', verifyJwt, OrderController.getSalesByProduct);
 router.get('/api/orders/top-buyers', OrderController.getTopBuyers);
+
+// Wiki
+router.get("/tree", WikiController.getTree);
+router.get("/media", WikiController.listMedia);
+router.post(
+    "/media/:topicId",
+    verifyJwt,
+    wikiImageUpload.single("image"),
+    WikiController.uploadMedia
+);
+router.get("/:slug", WikiController.getBySlug);
+
+router.post("/", verifyJwt, WikiController.create);
+router.patch("/:id", verifyJwt, WikiController.update);
+router.delete("/:id", verifyJwt, WikiController.remove);
 
 export default router;

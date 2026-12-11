@@ -20,9 +20,9 @@ export function IndexRoutes() {
             <Route path="/tournaments" element={<Tournaments />} />
             <Route path="/wiki" element={<Wiki />} />
             <Route path="/carrinho" element={<Cart />} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminDashboard />} />
 
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin/produtos" element={<AdminProducts />} />
             <Route path="/admin/promocoes" element={<AdminPromotions />} />
             <Route path="/admin/vendas" element={<AdminSales/>} />
