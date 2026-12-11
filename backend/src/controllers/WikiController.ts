@@ -81,6 +81,19 @@ async function isDescendant(topicId: string, candidateParentId: string): Promise
     return false;
 }
 
+async function buildAutoSlug(title: string, parentId?: string | null): Promise<string> {
+    const base = slugify(title);
+    if (!parentId) return base;
+
+    const parent: { slug: string } | null = await prisma.wikiTopic.findUnique({
+        where: { id: parentId },
+        select: { slug: true }
+    });
+
+    if (!parent) return base;
+    return base.startsWith(`${parent.slug}-`) ? base : `${parent.slug}-${base}`;
+}
+
 function collectWikiImages(dir: string, acc: WikiMediaItem[] = []): WikiMediaItem[] {
     if (!fs.existsSync(dir)) return acc;
 
@@ -161,7 +174,8 @@ export class WikiController {
                             icon: true,
                             order: true,
                             isFolder: true,
-                            summary: true
+                            summary: true,
+                            views: true
                         }
                     }
                 }
@@ -177,18 +191,66 @@ export class WikiController {
 
             let currentParentId = topic.parentId;
             while (currentParentId) {
-                const parent = await prisma.wikiTopic.findUnique({
-                    where: { id: currentParentId },
-                    select: { id: true, title: true, slug: true, parentId: true }
-                });
+                const parent: { id: string; title: string; slug: string; parentId: string | null } | null =
+                    await prisma.wikiTopic.findUnique({
+                        where: { id: currentParentId },
+                        select: { id: true, title: true, slug: true, parentId: true }
+                    });
                 if (!parent) break;
                 breadcrumb.unshift({ id: parent.id, title: parent.title, slug: parent.slug });
                 currentParentId = parent.parentId;
             }
 
-            return res.status(200).json({ ...topic, breadcrumb });
+            let views = topic.views;
+            if (!includeUnpublished) {
+                const updated = await prisma.wikiTopic.update({
+                    where: { id: topic.id },
+                    data: { views: { increment: 1 } },
+                    select: { views: true }
+                });
+                views = updated.views;
+            }
+
+            return res.status(200).json({ ...topic, views, breadcrumb });
         } catch (error: any) {
             console.error("[WIKI] Erro em getBySlug:", error);
+            return res.status(500).json({ message: error.message });
+        }
+    }
+
+    static async getMostViewed(req: Request, res: Response) {
+        try {
+            const parsedLimit = Number(req.query.limit);
+            const take =
+                Number.isInteger(parsedLimit) && parsedLimit > 0 && parsedLimit <= 20
+                    ? parsedLimit
+                    : 6;
+
+            const articles = await prisma.wikiTopic.findMany({
+                where: {
+                    published: true,
+                    isFolder: false
+                },
+                orderBy: [{ views: "desc" }, { title: "asc" }],
+                take,
+                select: {
+                    id: true,
+                    title: true,
+                    slug: true,
+                    summary: true,
+                    views: true,
+                    parent: {
+                        select: {
+                            title: true,
+                            slug: true
+                        }
+                    }
+                }
+            });
+
+            return res.status(200).json(articles);
+        } catch (error: any) {
+            console.error("[WIKI] Erro em getMostViewed:", error);
             return res.status(500).json({ message: error.message });
         }
     }
@@ -204,7 +266,7 @@ export class WikiController {
             }
 
             const data = parsed.data;
-            const slug = data.slug || slugify(data.title);
+            const slug = data.slug || (await buildAutoSlug(data.title, data.parentId));
 
             if (data.parentId) {
                 const parentExists = await prisma.wikiTopic.findUnique({
@@ -372,7 +434,7 @@ export class WikiController {
                     search.length === 0
                         ? true
                         : item.name.toLowerCase().includes(search) ||
-                          item.relativePath.toLowerCase().includes(search)
+                        item.relativePath.toLowerCase().includes(search)
                 )
                 .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 

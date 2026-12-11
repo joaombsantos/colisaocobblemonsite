@@ -70,6 +70,7 @@ router.get('/api/orders/top-buyers', OrderController.getTopBuyers);
 
 // Wiki
 router.get("/tree", WikiController.getTree);
+router.get("/most-viewed", WikiController.getMostViewed);
 router.get("/media", WikiController.listMedia);
 router.post(
     "/media/:topicId",
@@ -78,7 +79,6 @@ router.post(
     WikiController.uploadMedia
 );
 router.get("/:slug", WikiController.getBySlug);
-
 router.post("/", verifyJwt, WikiController.create);
 router.patch("/:id", verifyJwt, WikiController.update);
 router.delete("/:id", verifyJwt, WikiController.remove);

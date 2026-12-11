@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { BookOpen, ChevronRight, FileText, Folder, Menu, X } from "lucide-react";
 import { Header } from "../components/Header";
@@ -6,7 +6,7 @@ import { Box } from "../components/Box";
 import { Button } from "../components/Button";
 import { WikiBlockRenderer } from "../components/WikiBlockRenderer";
 import { WikiSidebar } from "../components/WikiSidebar";
-import { type WikiTopicDetail, type WikiTreeNode } from "../types/wiki";
+import { type WikiPopularArticle, type WikiTopicDetail, type WikiTreeNode } from "../types/wiki";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3333";
 
@@ -22,6 +22,9 @@ export function WikiPage() {
     const [loadingArticle, setLoadingArticle] = useState(false);
     const [notFound, setNotFound] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [mostViewed, setMostViewed] = useState<WikiPopularArticle[]>([]);
+
+    const lastFetchedSlugRef = useRef<string | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -45,11 +48,33 @@ export function WikiPage() {
     }, []);
 
     useEffect(() => {
+        if (slug) return;
+        lastFetchedSlugRef.current = null;
+
+        let active = true;
+        fetch(`${API_URL}/api/wiki/most-viewed?limit=6`)
+            .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+            .then((data: WikiPopularArticle[]) => {
+                if (active) setMostViewed(data);
+            })
+            .catch(() => {
+                if (active) setMostViewed([]);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [slug]);
+
+    useEffect(() => {
         if (!slug) {
             setArticle(null);
             setNotFound(false);
             return;
         }
+
+        if (lastFetchedSlugRef.current === slug) return;
+        lastFetchedSlugRef.current = slug;
 
         let active = true;
         setLoadingArticle(true);
@@ -83,7 +108,7 @@ export function WikiPage() {
 
     return (
         <div
-            className="min-h-screen flex flex-col text-foreground transition-colors duration-300 bg-cover bg-center bg-no-repeat bg-fixed bg-blend-overlay bg-background/50"
+            className="min-h-screen flex flex-col text-foreground transition-colors duration-300 bg-background/50"
         >
             <Header />
 
@@ -113,9 +138,8 @@ export function WikiPage() {
 
                 <div className="w-full grid grid-cols-1 md:grid-cols-4 gap-6 animate-in fade-in duration-700">
                     <aside
-                        className={`${
-                            mobileMenuOpen ? "block" : "hidden"
-                        } md:block md:col-span-1 flex flex-col gap-4`}
+                        className={`${mobileMenuOpen ? "block" : "hidden"
+                            } md:block md:col-span-1 flex flex-col gap-4`}
                     >
                         <Box color="bg-background/95 shadow-xl" className="p-4! md:p-6!">
                             {loadingTree ? (
@@ -192,6 +216,45 @@ export function WikiPage() {
                                             </div>
                                         )}
                                     </section>
+
+                                    {mostViewed.length > 0 && (
+                                        <section className="space-y-4">
+                                            <h2 className="font-title text-xl text-primary">
+                                                Mais acessados
+                                            </h2>
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                {mostViewed.map((item) => (
+                                                    <Link
+                                                        key={item.id}
+                                                        to={`/wiki/${item.slug}`}
+                                                        className="group rounded-xl border border-secondary/30 bg-secondary/10 p-5 transition-all hover:border-button hover:bg-secondary/20 shadow-sm"
+                                                    >
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            {item.parent ? (
+                                                                <span className="font-body text-xs font-bold uppercase tracking-wider text-primary/80">
+                                                                    {item.parent.title}
+                                                                </span>
+                                                            ) : (
+                                                                <span />
+                                                            )}
+                                                            <span className="shrink-0 font-body text-xs text-foreground/55">
+                                                                {item.views} {item.views === 1 ? "acesso" : "acessos"}
+                                                            </span>
+                                                        </div>
+                                                        <h3 className="mt-1.5 flex items-center gap-2 font-title text-sm md:text-base text-foreground group-hover:text-primary">
+                                                            <FileText className="h-4 w-4 shrink-0 text-foreground/50 group-hover:text-primary" />
+                                                            {item.title}
+                                                        </h3>
+                                                        {item.summary && (
+                                                            <p className="mt-2 font-body text-sm text-foreground/70 line-clamp-2">
+                                                                {item.summary}
+                                                            </p>
+                                                        )}
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </section>
+                                    )}
 
                                     <div className="p-4 bg-button/10 border-l-4 border-button rounded-r-lg font-body text-sm text-foreground/80">
                                         Use o menu lateral para navegar entre categorias, subtópicos

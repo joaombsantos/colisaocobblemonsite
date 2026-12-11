@@ -40,6 +40,7 @@ export interface WikiBreadcrumbItem {
 }
 
 export interface WikiTopicDetail extends Omit<WikiTreeNode, "children"> {
+    views?: number;
     content: WikiBlock[] | null;
     breadcrumb: WikiBreadcrumbItem[];
     children: Array<{
@@ -50,8 +51,21 @@ export interface WikiTopicDetail extends Omit<WikiTreeNode, "children"> {
         order: number;
         isFolder: boolean;
         summary: string | null;
+        views?: number;
     }>;
     updatedAt: string;
+}
+
+export interface WikiPopularArticle {
+    id: string;
+    title: string;
+    slug: string;
+    summary: string | null;
+    views: number;
+    parent: {
+        title: string;
+        slug: string;
+    } | null;
 }
 
 export function resolveWikiImageUrl(url: string, apiUrl: string): string {
