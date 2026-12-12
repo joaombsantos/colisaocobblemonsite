@@ -56,7 +56,10 @@ export class PaymentController {
                             number: cpf.replace(/\D/g, '')
                         }
                     },
-                    metadata: { nick: nick },
+                    metadata: {
+                        nick: nick,
+                        fullName: `${firstName} ${lastName}`.trim()
+                    },
 
                     notification_url: `${process.env.BACKEND_URL}/api/webhooks/payment`
                 }
@@ -158,7 +161,7 @@ export class PaymentController {
                         const rawProducts = cart.items.map(item => item.product);
                         const productsWithPromo = await PromotionHelper.applyToProducts(rawProducts);
 
-                        await prisma.$transaction(async (tx) => {
+                        const createdOrder = await prisma.$transaction(async (tx) => {
                             const newOrder = await tx.order.create({
                                 data: {
                                     nick: playerNick,
@@ -184,9 +187,26 @@ export class PaymentController {
                             });
 
                             console.log(`[FINANCEIRO] Pedido ${newOrder.id} salvo no histórico.`);
+                            return newOrder;
                         });
 
-                        await EmailService.sendPurchaseNotification(playerNick, cart.items);
+                        const payerFullName =
+                            paymentInfo.metadata?.fullName ||
+                            [paymentInfo.payer?.first_name, paymentInfo.payer?.last_name]
+                                .filter(Boolean)
+                                .join(" ") ||
+                            null;
+
+                        await EmailService.sendPurchaseNotification(playerNick, cart.items, {
+                            orderId: createdOrder.id,
+                            paymentId: idStr,
+                            paymentMethod: paymentInfo.payment_method_id ?? "não informado",
+                            approvedAt: paymentInfo.date_approved ?? new Date().toISOString(),
+                            buyerName: payerFullName,
+                            buyerEmail: paymentInfo.payer?.email ?? null,
+                            buyerCpf: paymentInfo.payer?.identification?.number ?? null
+                        });
+                        
                         console.log(`[PAGAMENTO APROVADO] Entregando itens para: ${playerNick}`);
 
                         await CommandService.executeCartCommands(playerNick);
