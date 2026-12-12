@@ -56,7 +56,10 @@ export class PaymentController {
                             number: cpf.replace(/\D/g, '')
                         }
                     },
-                    metadata: { nick: nick },
+                    metadata: {
+                        nick: nick,
+                        fullName: `${firstName} ${lastName}`.trim()
+                    },
 
                     notification_url: `${process.env.BACKEND_URL}/api/webhooks/payment`
                 }
@@ -153,7 +156,57 @@ export class PaymentController {
                     });
 
                     if (cart && cart.items.length > 0) {
-                        await EmailService.sendPurchaseNotification(playerNick, cart.items);
+                        const cartTotal = await PaymentController.calculateCartTotal(playerNick);
+
+                        const rawProducts = cart.items.map(item => item.product);
+                        const productsWithPromo = await PromotionHelper.applyToProducts(rawProducts);
+
+                        const createdOrder = await prisma.$transaction(async (tx) => {
+                            const newOrder = await tx.order.create({
+                                data: {
+                                    nick: playerNick,
+                                    total: cartTotal,
+                                    status: 'PAID'
+                                }
+                            });
+
+                            const orderItemsData = cart.items.map((cartItem) => {
+                                const processedProduct = productsWithPromo.find((p: any) => p.id === cartItem.productId);
+                                const finalPrice = processedProduct ? processedProduct.price : cartItem.product.price;
+
+                                return {
+                                    orderId: newOrder.id,
+                                    productId: cartItem.productId,
+                                    quantity: cartItem.quantity,
+                                    price: finalPrice
+                                };
+                            });
+
+                            await tx.orderItem.createMany({
+                                data: orderItemsData
+                            });
+
+                            console.log(`[FINANCEIRO] Pedido ${newOrder.id} salvo no histórico.`);
+                            return newOrder;
+                        });
+
+                        const payerFullName =
+                            paymentInfo.metadata?.fullName ||
+                            [paymentInfo.payer?.first_name, paymentInfo.payer?.last_name]
+                                .filter(Boolean)
+                                .join(" ") ||
+                            null;
+
+                        await EmailService.sendPurchaseNotification(playerNick, cart.items, {
+                            orderId: createdOrder.id,
+                            paymentId: idStr,
+                            paymentMethod: paymentInfo.payment_method_id ?? "não informado",
+                            approvedAt: paymentInfo.date_approved ?? new Date().toISOString(),
+                            buyerName: payerFullName,
+                            buyerEmail: paymentInfo.payer?.email ?? null,
+                            buyerCpf: paymentInfo.payer?.identification?.number ?? null
+                        });
+                        
                         console.log(`[PAGAMENTO APROVADO] Entregando itens para: ${playerNick}`);
 
                         await CommandService.executeCartCommands(playerNick);
