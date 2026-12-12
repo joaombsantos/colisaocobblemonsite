@@ -74,13 +74,12 @@ function ScrollingNick({ nick }: { nick: string }) {
                 style={
                     overflowPx > 0
                         ? ({
-                              "--container-width": `${containerRef.current?.clientWidth || 70}px`
-                          } as React.CSSProperties)
+                            "--container-width": `${containerRef.current?.clientWidth || 70}px`
+                        } as React.CSSProperties)
                         : undefined
                 }
-                className={`font-title text-[10px] lg:text-xs text-foreground font-bold inline-block ${
-                    overflowPx > 0 ? "animate-nick-marquee" : "w-full text-center"
-                }`}
+                className={`font-title text-[10px] lg:text-xs text-foreground font-bold inline-block ${overflowPx > 0 ? "animate-nick-marquee" : "w-full text-center"
+                    }`}
             >
                 {nick}
             </span>
@@ -201,9 +200,9 @@ export function Store() {
                 console.error("Erro ao buscar top doadores:", err);
             }
         };
-    
+
         fetchTopDonors();
-        
+
     }, [API_URL]);
 
     useEffect(() => {
@@ -283,7 +282,7 @@ export function Store() {
         }
     };
 
-    const categories = ["VIPs", "Caixas", "Passes", "Informações"];
+    const categories = ["VIPs", "Caixas", "Passes", "Informações", "Termos de Serviço"];
 
     const [activeCategories, setActiveCategories] = useState("VIPs");
     const [selectedServer, setSelectedServer] = useState("Survival");
@@ -304,7 +303,13 @@ export function Store() {
     };
 
     useEffect(() => {
-        if (!isSubmitted || activeCategories === "Informações") return;
+        if (
+            !isSubmitted ||
+            activeCategories === "Informações" ||
+            activeCategories === "Termos de Serviço"
+        ) {
+            return;
+        }
 
         const fetchProducts = async () => {
             setIsLoadingProducts(true);
@@ -468,7 +473,7 @@ export function Store() {
                         <main className="md:col-span-3">
                             <Box color="bg-background/95 shadow-xl" className="text-left! h-full">
                                 <h2 className="font-title text-2xl mb-6 text-primary">{activeCategories}</h2>
-
+                                
                                 {activeCategories === "Informações" ? (
                                     <div className="font-body space-y-4 text-foreground/80">
                                         <h3 className="text-xl font-bold text-foreground">Como comprar no Colisão Cobblemon?</h3>
@@ -479,6 +484,254 @@ export function Store() {
                                         <div className="p-4 bg-button/10 border-l-4 border-button rounded-r-lg mt-6">
                                             <p className="text-sm italic">A entrega dos produtos é feita após a confirmação do pagamento.</p>
                                         </div>
+                                    </div>
+                                ) : activeCategories === "Termos de Serviço" ? (
+                                    <div className="font-body space-y-6 text-sm leading-relaxed text-foreground/85 max-h-[70vh] overflow-y-auto pr-2">
+                                        <div className="border-b border-secondary/20 pb-4 space-y-2">
+                                            <h3 className="text-xl font-bold text-foreground">
+                                                Termos de Serviço — Colisão Cobblemon
+                                            </h3>
+                                            <p className="text-xs text-foreground/60">
+                                                Última atualização: 12/12/2026
+                                            </p>
+                                            <p>
+                                                Bem-vindo(a) ao Colisão Cobblemon, um servidor independente e comunitário dedicado a proporcionar uma experiência personalizada reunindo Minecraft e o mod Cobblemon.
+                                            </p>
+                                            <p>
+                                                Estes Termos de Serviço foram produzidos por Colisão Cobblemon, contactável via e-mail oficial{" "}
+                                                <a href="mailto:colisaocobblemon@gmail.com" className="text-button underline">
+                                                    colisaocobblemon@gmail.com
+                                                </a>{" "}
+                                                e servidor oficial no Discord{" "}
+                                                <a
+                                                    href="https://discord.gg/pCQEge6hUv"
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="text-button underline"
+                                                >
+                                                    discord.gg/pCQEge6hUv
+                                                </a>
+                                                .
+                                            </p>
+                                            <p>
+                                                Ao acessar nosso site, utilizar nossos serviços, adquirir licenças digitais ou participar das nossas comunidades, você declara que leu e concorda com estes Termos.
+                                            </p>
+                                        </div>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">1. Pais e Responsáveis Legais</h4>
+                                            <p>
+                                                Entendemos a preocupação de pais e responsáveis quando menores de idade interagem e realizam compras online:
+                                            </p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>
+                                                    Nosso site utiliza conexão criptografada (HTTPS) e métodos de pagamento processados por plataformas terceirizadas (como o MercadoPago).
+                                                </li>
+                                                <li>
+                                                    Não armazenamos números completos de cartão, códigos de segurança ou senhas bancárias em nossos servidores.
+                                                </li>
+                                                <li>
+                                                    Dúvidas sobre itens, benefícios, prazos ou histórico de compras de menores podem ser enviadas a qualquer momento pelo Discord (discord.gg/pCQEge6hUv) ou pelo e-mail colisaocobblemon@gmail.com.
+                                                </li>
+                                            </ul>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">2. Usuários Menores de Idade</h4>
+                                            <p>
+                                                Se você tiver menos de 18 anos, é obrigatório obter autorização prévia dos seus pais ou responsáveis legais antes de realizar qualquer compra na loja:
+                                            </p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>Nunca utilize cartões, contas bancárias ou chaves Pix sem permissão expressa do titular.</li>
+                                                <li>Nunca utilize meios de pagamento clonados, roubados ou obtidos de forma ilícita.</li>
+                                                <li>Nunca tente fraudar, manipular ou burlar o sistema de checkout ou de entrega.</li>
+                                            </ul>
+                                            <p>
+                                                O descumprimento dessas regras poderá resultar na suspensão ou no encerramento permanente da conta vinculada à infração, sem prejuízo das medidas legais cabíveis.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">3. Compras, Licenças Digitais e Entrega</h4>
+                                            <p>Ao adquirir qualquer produto na loja do Colisão Cobblemon:</p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>
+                                                    Você adquire uma licença digital pessoal, limitada e não transferível para uso dentro do servidor, vinculada à sua conta e ao seu UUID do Minecraft.
+                                                </li>
+                                                <li>
+                                                    Os itens e benefícios são virtuais, não constituem bens físicos, não rendem juros e não podem ser convertidos em dinheiro real junto ao servidor.
+                                                </li>
+                                                <li>
+                                                    A entrega ocorre automaticamente após a confirmação do pagamento pela plataforma processadora. Em caso de instabilidade técnica, a equipe verificará o pedido em até 48 horas úteis após abertura de chamado nos canais oficiais.
+                                                </li>
+                                                <li>
+                                                    Caso o item não seja entregue corretamente ou você tenha preenchido o nick de forma equivocada antes do resgate, entre em contato imediatamente pelo Discord ou e-mail informando o comprovante da transação.
+                                                </li>
+                                                <li>
+                                                    Caso o servidor encerre suas atividades de forma definitiva, comunicaremos a comunidade com antecedência mínima de 30 dias corridos, sempre que tecnicamente viável, e aplicaremos regra de reembolso proporcional ao período não utilizado em assinaturas ou benefícios temporários ativos.
+                                                </li>
+                                            </ul>
+                                        </section>
+
+                                        <section className="space-y-3">
+                                            <h4 className="text-base font-bold text-primary">
+                                                4. Política de Reembolso, Arrependimento e Contestações
+                                            </h4>
+
+                                            <div className="space-y-1.5">
+                                                <h5 className="font-bold text-foreground">4.1 Direito de arrependimento (CDC)</h5>
+                                                <p>
+                                                    Nos termos do art. 49 do Código de Defesa do Consumidor, o comprador residente no Brasil pode solicitar o cancelamento e o reembolso integral em até 7 dias corridos a partir da compra ou entrega, desde que o item, pacote ou benefício ainda não tenha sido resgatado, aberto, consumido ou usufruído dentro do servidor. No momento do checkout, será exibido aviso claro informando quando um item for de ativação ou consumo imediato.
+                                                </p>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <h5 className="font-bold text-foreground">4.2 Produto não entregue ou com defeito técnico</h5>
+                                                <p>
+                                                    Caso o produto adquirido não seja entregue no prazo de 48 horas úteis após a confirmação do pagamento, ou apresente falha técnica imputável ao servidor que impeça seu uso sem solução em prazo razoável, o comprador terá direito ao reembolso integral ou à reentrega equivalente, mediante solicitação pelos canais oficiais.
+                                                </p>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <h5 className="font-bold text-foreground">4.3 Hipóteses sem reembolso</h5>
+                                                <p>Observados os direitos legais aplicáveis, não há reembolso nos seguintes casos:</p>
+                                                <ul className="list-disc pl-5 space-y-1.5">
+                                                    <li>Itens consumíveis, caixas, chaves ou pacotes já resgatados, abertos ou integralmente utilizados pelo jogador.</li>
+                                                    <li>Perda de acesso ou itens decorrente de banimento aplicado por violação comprovada destes Termos de Serviço.</li>
+                                                    <li>Trocas, descartes ou perdas voluntárias realizadas pelo próprio jogador dentro da jogabilidade normal.</li>
+                                                </ul>
+                                            </div>
+
+                                            <div className="space-y-1.5">
+                                                <h5 className="font-bold text-foreground">4.4 Disputas e chargebacks</h5>
+                                                <p>
+                                                    Recomendamos que qualquer problema de entrega ou cobrança seja reportado primeiro ao nosso suporte para solução rápida, sem qualquer prejuízo ao direito do consumidor de acionar sua instituição financeira ou órgãos de defesa do consumidor.
+                                                </p>
+                                                <p>
+                                                    Em caso de abertura de disputa ou chargeback indevido referente a item já entregue e usufruído, o servidor poderá suspender preventivamente a conta e o UUID associados à transação até a apuração do ocorrido, podendo aplicar bloqueio definitivo caso confirmada fraude. Eventuais medidas administrativas serão direcionadas à conta e aos identificadores da transação, evitando bloqueios genéricos por endereço IP compartilhado.
+                                                </p>
+                                            </div>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">5. Regras de Uso Dentro do Servidor</h4>
+                                            <p>Ao ingressar no Colisão Cobblemon, você concorda em:</p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>
+                                                    Respeitar jogadores, equipe e demais membros da comunidade, evitando assédio, discurso de ódio, ameaças e divulgação de dados pessoais de terceiros (doxxing).
+                                                </li>
+                                                <li>Não utilizar cheats, exploits, duplicações, macros abusivas, scripts ou modificações não autorizadas.</li>
+                                                <li>Não burlar sistemas de economia, trocas ou mecânicas protegidas.</li>
+                                                <li>
+                                                    Não praticar venda, compra ou troca de itens, moedas, contas, serviços ou Pokémon por dinheiro real ou bens externos (RMT).
+                                                </li>
+                                                <li>
+                                                    Não manipular resultados de batalhas, torneios ou filas ranqueadas (win-trading), nem praticar golpes em trocas (scam).
+                                                </li>
+                                                <li>
+                                                    Não utilizar contas alternativas (alts) para contornar punições ou burlar limites de eventos, recompensas, capturas ou recursos do servidor.
+                                                </li>
+                                            </ul>
+                                            <p>
+                                                As punições serão aplicadas de forma proporcional à gravidade e à reincidência da infração (advertência, silenciamento, suspensão temporária ou banimento permanente). Em caso de perda comprovada de Pokémon ou itens por falha interna do servidor ou do mod, a equipe avaliará a restauração conforme disponibilidade de logs técnicos, não havendo garantia de recuperação quando inexistir registro verificável.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">6. Propriedade Intelectual e Aviso de Não Afiliação</h4>
+                                            <p>
+                                                Os textos originais, logotipos próprios, plugins exclusivos, configurações personalizadas, artes autorais, eventos e identidade visual criados especificamente pela equipe do Colisão Cobblemon são protegidos pela legislação de direitos autorais, sendo proibida sua cópia, redistribuição ou uso comercial sem autorização prévia.
+                                            </p>
+                                            <p>
+                                                O Colisão Cobblemon é um projeto independente e não é afiliado, patrocinado, endossado ou aprovado pela Mojang AB, Microsoft Corporation, Nintendo, Creatures Inc., Game Freak Inc., The Pokémon Company ou pelos desenvolvedores do mod Cobblemon. Minecraft, Pokémon e todos os nomes, marcas, personagens e recursos associados pertencem aos seus respectivos titulares. Mods, texturas e bibliotecas de terceiros permanecem regidos por suas respectivas licenças.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">7. Privacidade e Proteção de Dados (LGPD)</h4>
+                                            <p>
+                                                O tratamento de dados pessoais segue a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD) e é detalhado em nossa Política de Privacidade complementar:
+                                            </p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>
+                                                    <strong>Dados coletados:</strong> nick, UUID do Minecraft, endereço IP, registros de conexão e chat para segurança e moderação, e-mail de contato e identificadores de pedido fornecidos pela plataforma de pagamento.
+                                                </li>
+                                                <li>
+                                                    <strong>Finalidades e bases legais:</strong> execução do contrato e entrega dos serviços, prevenção a fraudes, moderação da comunidade e cumprimento de obrigações legais.
+                                                </li>
+                                                <li>
+                                                    <strong>Crianças e adolescentes:</strong> o tratamento de dados de menores observa o art. 14 da LGPD, priorizando seu melhor interesse e o suporte aos responsáveis legais.
+                                                </li>
+                                                <li>
+                                                    <strong>Compartilhamento e retenção:</strong> não vendemos dados pessoais. O compartilhamento limita-se a provedores essenciais (hospedagem, proteção de rede e processamento de pagamentos), mantendo-se os registros apenas pelo tempo necessário às finalidades informadas ou obrigações legais.
+                                                </li>
+                                                <li>
+                                                    <strong>Direitos do titular:</strong> solicitações de acesso, correção, informação ou exclusão de dados podem ser enviadas para colisaocobblemon@gmail.com.
+                                                </li>
+                                            </ul>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">8. Suspensão e Encerramento de Contas</h4>
+                                            <p>
+                                                A administração pode suspender ou encerrar contas que violem estes Termos de Serviço, remover conteúdos ofensivos ou ilegais e restringir acessos que comprometam a segurança da rede. Sempre que cabível, o jogador poderá solicitar revisão da punição via ticket no Discord ou por e-mail.
+                                            </p>
+                                            <p>
+                                                O jogador é responsável pela guarda de suas credenciais de acesso. O compartilhamento voluntário de conta ocorre por risco do titular.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">9. Alterações nos Termos de Serviço</h4>
+                                            <p>
+                                                Estes Termos de Serviço podem ser atualizados periodicamente, com alteração da data no topo da página. Para mudanças relevantes que afetem preços, regras de reembolso, punições ou privacidade, notificaremos a comunidade via Discord e/ou site com antecedência razoável e solicitaremos novo aceite expresso no login do servidor ou no checkout antes de novas compras.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">10. Limitações de Responsabilidade</h4>
+                                            <p>
+                                                Dentro dos limites permitidos pela legislação brasileira, o Colisão Cobblemon não responde por falhas exclusivamente externas fora de seu controle operacional, tais como:
+                                            </p>
+                                            <ul className="list-disc pl-5 space-y-1.5">
+                                                <li>Instabilidades dos serviços de autenticação da Mojang/Microsoft ou da conexão de internet do jogador.</li>
+                                                <li>Erros causados por mods, pacotes de recursos ou versões não suportadas instalados por conta própria pelo jogador.</li>
+                                                <li>Interrupções temporárias em plataformas terceirizadas (como Discord ou provedores externos de rede).</li>
+                                            </ul>
+                                        </section>
+
+                                        <section className="space-y-2">
+                                            <h4 className="text-base font-bold text-primary">11. Legislação Aplicável e Foro</h4>
+                                            <p>
+                                                Estes Termos de Serviço são regidos pelas leis da República Federativa do Brasil, em especial pelo Código de Defesa do Consumidor (Lei nº 8.078/1990), pelo Marco Civil da Internet (Lei nº 12.965/2014), pelo Decreto nº 7.962/2013 e pela LGPD (Lei nº 13.709/2018). Fica eleito o foro do domicílio do consumidor no Brasil para dirimir eventuais controvérsias oriundas de relações de consumo, ou o foro de Rio de Janeiro/RJ nos demais casos.
+                                            </p>
+                                        </section>
+
+                                        <section className="space-y-2 border-t border-secondary/20 pt-4">
+                                            <h4 className="text-base font-bold text-primary">12. Contato</h4>
+                                            <p>
+                                                Discord oficial:{" "}
+                                                <a
+                                                    href="https://discord.gg/pCQEge6hUv"
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className="text-button underline"
+                                                >
+                                                    discord.gg/pCQEge6hUv
+                                                </a>
+                                            </p>
+                                            <p>
+                                                E-mail de suporte e privacidade:{" "}
+                                                <a href="mailto:colisaocobblemon@gmail.com" className="text-button underline">
+                                                    colisaocobblemon@gmail.com
+                                                </a>
+                                            </p>
+                                            <div className="p-4 bg-button/10 border-l-4 border-button rounded-r-lg mt-4">
+                                                <p className="text-sm italic">
+                                                    Ao utilizar os serviços do Colisão Cobblemon, você confirma que leu e aceita estes Termos de Serviço.
+                                                </p>
+                                            </div>
+                                        </section>
                                     </div>
                                 ) : isLoadingProducts ? (
                                     <div className="flex justify-center items-center h-32">
