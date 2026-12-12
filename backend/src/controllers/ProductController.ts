@@ -2,6 +2,9 @@ import { Request, Response } from 'express';
 import { ProductCategory, ServerType } from "@prisma/client";
 import { prisma } from "../config/prisma";
 import { PromotionHelper } from '../utils/promotionHelper';
+import { PRODUCT_UPLOADS_ROOT } from "../config/productUpload";
+import fs from "fs";
+import path from "path";
 
 export class ProductController {
 
@@ -142,5 +145,61 @@ export class ProductController {
     // ==========================================
     private static async applyPromotion(products: any[]) {
         return await PromotionHelper.applyToProducts(products);
+    }
+
+    static async uploadMedia(req: Request, res: Response) {
+        try {
+            if (!req.file) {
+                return res.status(400).json({ message: "Nenhuma imagem enviada." });
+            }
+
+            return res.status(201).json({
+                name: req.file.filename,
+                url: `/uploads/products/${req.file.filename}`,
+                sizeBytes: req.file.size
+            });
+        } catch (error: any) {
+            return res.status(500).json({ message: error.message });
+        }
+    }
+
+    static async listMedia(req: Request, res: Response) {
+        try {
+            const search =
+                typeof req.query.search === "string"
+                    ? req.query.search.trim().toLowerCase()
+                    : "";
+
+            if (!fs.existsSync(PRODUCT_UPLOADS_ROOT)) {
+                return res.status(200).json([]);
+            }
+
+            const entries = fs.readdirSync(PRODUCT_UPLOADS_ROOT, { withFileTypes: true });
+            const items = entries
+                .filter(
+                    (entry) =>
+                        entry.isFile() && /\.(png|jpe?g|webp|gif)$/i.test(entry.name)
+                )
+                .map((entry) => {
+                    const fullPath = path.join(PRODUCT_UPLOADS_ROOT, entry.name);
+                    const stat = fs.statSync(fullPath);
+                    return {
+                        name: entry.name,
+                        url: `/uploads/products/${entry.name}`,
+                        sizeBytes: stat.size,
+                        updatedAt: stat.mtime.toISOString()
+                    };
+                })
+                .filter((item) =>
+                    search.length === 0
+                        ? true
+                        : item.name.toLowerCase().includes(search)
+                )
+                .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
+            return res.status(200).json(items);
+        } catch (error: any) {
+            return res.status(500).json({ message: error.message });
+        }
     }
 }

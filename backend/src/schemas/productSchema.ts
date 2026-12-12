@@ -27,16 +27,16 @@ export const createProductSchema = z.object({
         server: ServerTypeEnum,
         category: ProductCategoryEnum,
 
-        description: z.string().optional(),
-        descriptionImage: z.string().optional(),
-        
+        description: z.string().nullable().optional(),
+        descriptionImage: z.string().nullable().optional(),
+
         command: z.string()
             .min(1, "O comando é obrigatório.")
             .refine(
                 (cmd) => !forbiddenCommands.test(cmd.trim()),
                 { message: "Comando não permitido por questões de segurança." }
             ),
-        
+
         requireOnline: z.boolean().optional(),
     })
 });

@@ -16,6 +16,7 @@ import { verifyJwt } from "../middlewares/verifyJwt";
 import { OrderController } from "../controllers/OrderController";
 import { WikiController } from "../controllers/WikiController";
 import { wikiImageUpload } from "../config/wikiUpload";
+import { productImageUpload } from "../config/productUpload";
 
 const router: Router = Router();
 
@@ -32,6 +33,13 @@ router.delete('/api/users/me', verifyJwt, verifyApiKey,UserController.deleteOwnU
 router.delete('/api/users/:id', verifyJwt, verifyApiKey,UserController.deleteUser);
 
 // Product routes
+router.get('/api/products/media', verifyJwt, ProductController.listMedia);
+router.post(
+    '/api/products/media',
+    verifyJwt,
+    productImageUpload.single('image'),
+    ProductController.uploadMedia
+);
 router.post('/api/products', verifyJwt, validateSchema(createProductSchema), ProductController.createProduct);
 router.get('/api/products', ProductController.getAllProducts);
 router.get('/api/products/:id', ProductController.getProductById);

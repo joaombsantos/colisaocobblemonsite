@@ -16,6 +16,7 @@ import {
     ImageOff
 } from 'lucide-react';
 import { Header } from '@/components/Header';
+import { ProductMediaPickerModal } from '../components/ProductMediaPickerModal';
 
 type ServerType = 'KANTO' | 'KANTO_PLUS' | 'SURVIVAL';
 type ProductCategory = 'VIPS' | 'CAIXAS' | 'PASSES';
@@ -64,6 +65,187 @@ const INITIAL_FORM: ProductFormData = {
     requireOnline: false
 };
 
+function ProductImageField({
+    label,
+    required,
+    value,
+    onChange,
+    apiUrl,
+    getAuthHeaders,
+    onUnauthorized,
+    resolveImageUrl
+}: {
+    label: string;
+    required?: boolean;
+    value: string;
+    onChange: (url: string) => void;
+    apiUrl: string;
+    getAuthHeaders: () => Record<string, string>;
+    onUnauthorized: () => void;
+    resolveImageUrl: (url?: string) => string;
+}) {
+    const [mode, setMode] = useState<'existing' | 'upload'>('existing');
+    const [items, setItems] = useState<{ name: string; url: string }[]>([]);
+    const [loadingList, setLoadingList] = useState(false);
+    const [file, setFile] = useState<File | null>(null);
+    const [imageName, setImageName] = useState('');
+    const [uploading, setUploading] = useState(false);
+    const [fieldError, setFieldError] = useState<string | null>(null);
+
+    const fetchExisting = async () => {
+        setLoadingList(true);
+        setFieldError(null);
+        try {
+            const res = await fetch(`${apiUrl}/api/products/media`, {
+                headers: getAuthHeaders()
+            });
+            if (res.status === 401) {
+                onUnauthorized();
+                return;
+            }
+            if (!res.ok) throw new Error('Falha ao listar imagens de uploads/products.');
+            const data = await res.json();
+            setItems(Array.isArray(data) ? data : []);
+        } catch (err: any) {
+            setFieldError(err?.message || 'Erro ao carregar imagens.');
+        } finally {
+            setLoadingList(false);
+        }
+    };
+
+    useEffect(() => {
+        if (mode === 'existing') {
+            fetchExisting();
+        }
+    }, [mode]);
+
+    const handleUploadFile = async () => {
+        if (!file) {
+            setFieldError('Selecione um arquivo de imagem.');
+            return;
+        }
+        setUploading(true);
+        setFieldError(null);
+        try {
+            const fd = new FormData();
+            if (imageName.trim()) fd.append('imageName', imageName.trim());
+            fd.append('image', file);
+
+            const res = await fetch(`${apiUrl}/api/products/media`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: fd
+            });
+            if (res.status === 401) {
+                onUnauthorized();
+                return;
+            }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data?.message || 'Erro ao enviar imagem.');
+
+            onChange(data.url);
+            setFile(null);
+            setImageName('');
+            setMode('existing');
+        } catch (err: any) {
+            setFieldError(err?.message || 'Falha no upload.');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    return (
+        <div className="flex flex-col gap-2 rounded-lg border border-secondary/25 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="text-sm font-bold text-foreground">
+                    {label} {required ? '*' : ''}
+                </label>
+                <div className="flex gap-1">
+                    <button
+                        type="button"
+                        onClick={() => setMode('existing')}
+                        className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${mode === 'existing'
+                                ? 'bg-button text-bright_text'
+                                : 'border border-secondary/30 text-foreground/75'
+                            }`}
+                    >
+                        Imagem existente
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setMode('upload')}
+                        className={`px-2.5 py-1 rounded-md text-xs font-bold cursor-pointer ${mode === 'upload'
+                                ? 'bg-button text-bright_text'
+                                : 'border border-secondary/30 text-foreground/75'
+                            }`}
+                    >
+                        Fazer upload
+                    </button>
+                </div>
+            </div>
+
+            {mode === 'existing' ? (
+                <select
+                    value={value}
+                    onChange={(e) => onChange(e.target.value)}
+                    required={required}
+                    className="w-full px-3 py-2 rounded-lg bg-background border border-secondary/30 text-sm text-foreground font-body focus:outline-none focus:border-button cursor-pointer"
+                >
+                    <option value="">
+                        {loadingList
+                            ? 'Carregando uploads/products...'
+                            : items.length === 0
+                                ? 'Nenhuma imagem em uploads/products'
+                                : 'Selecione uma imagem...'}
+                    </option>
+                    {value && !items.some((i) => i.url === value) && (
+                        <option value={value}>{value}</option>
+                    )}
+                    {items.map((item) => (
+                        <option key={item.name} value={item.url}>
+                            {item.name}
+                        </option>
+                    ))}
+                </select>
+            ) : (
+                <div className="flex flex-col gap-2">
+                    <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
+                        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                        className="w-full px-3 py-1.5 rounded-lg border border-secondary/30 text-xs text-foreground"
+                    />
+                    <input
+                        type="text"
+                        value={imageName}
+                        onChange={(e) => setImageName(e.target.value)}
+                        placeholder="Nome do arquivo (opcional, sem extensão)"
+                        className="w-full px-3 py-1.5 rounded-lg bg-transparent border border-secondary/30 text-xs text-foreground focus:outline-none focus:border-button"
+                    />
+                    <button
+                        type="button"
+                        disabled={uploading || !file}
+                        onClick={handleUploadFile}
+                        className="self-start px-3.5 py-1.5 rounded-lg bg-button text-bright_text text-xs font-bold disabled:opacity-50 cursor-pointer"
+                    >
+                        {uploading ? 'Enviando...' : 'Enviar para uploads/products'}
+                    </button>
+                </div>
+            )}
+
+            {fieldError && <span className="text-xs text-red-500 font-body">{fieldError}</span>}
+
+            {value && (
+                <img
+                    src={resolveImageUrl(value)}
+                    alt={`Prévia de ${label}`}
+                    className="mt-1 max-h-28 rounded-lg border border-secondary/20 object-contain p-1 bg-secondary/5"
+                />
+            )}
+        </div>
+    );
+}
+
 export function AdminProducts() {
     const navigate = useNavigate();
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3333';
@@ -83,7 +265,13 @@ export function AdminProducts() {
     const [formData, setFormData] = useState<ProductFormData>(INITIAL_FORM);
     const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
 
+    const [mediaTargetField, setMediaTargetField] = useState<'photoUrl' | 'descriptionImage' | null>(null);
+
     const getToken = () => localStorage.getItem('@ColisaoCobblemon:token');
+    const getAuthHeaders = (): Record<string, string> => {
+        const token = getToken();
+        return token ? { Authorization: `Bearer ${token}` } : {};
+    };
 
     useEffect(() => {
         const token = getToken();
@@ -338,11 +526,10 @@ export function AdminProducts() {
 
             {feedback && (
                 <div
-                    className={`mt-6 p-4 rounded-lg border flex items-center justify-between text-sm font-body ${
-                        feedback.type === 'success'
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
-                            : 'bg-red-500/10 border-red-500/30 text-red-500'
-                    }`}
+                    className={`mt-6 p-4 rounded-lg border flex items-center justify-between text-sm font-body ${feedback.type === 'success'
+                        ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-500'
+                        : 'bg-red-500/10 border-red-500/30 text-red-500'
+                        }`}
                 >
                     <div className="flex items-center gap-2">
                         {feedback.type === 'success' ? (
@@ -527,29 +714,26 @@ export function AdminProducts() {
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-sm font-bold text-foreground">URL da Foto (Card) *</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={formData.photoUrl}
-                                        onChange={(e) => setFormData({ ...formData, photoUrl: e.target.value })}
-                                        placeholder="https://... ou /assets/..."
-                                        className="px-3.5 py-2 rounded-lg bg-transparent border border-secondary/30 text-foreground focus:outline-none focus:border-button font-body"
-                                    />
-                                </div>
+                                <ProductImageField
+                                    label="Foto (Card)"
+                                    required
+                                    value={formData.photoUrl}
+                                    onChange={(url) => setFormData((prev) => ({ ...prev, photoUrl: url }))}
+                                    apiUrl={apiUrl}
+                                    getAuthHeaders={getAuthHeaders}
+                                    onUnauthorized={() => navigate('/admin/login')}
+                                    resolveImageUrl={resolveImageUrl}
+                                />
 
-                                <div className="flex flex-col gap-1.5">
-                                    <label className="text-sm font-bold text-foreground">URL da Imagem de Descrição *</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={formData.descriptionImage}
-                                        onChange={(e) => setFormData({ ...formData, descriptionImage: e.target.value })}
-                                        placeholder="https://... ou /assets/..."
-                                        className="px-3.5 py-2 rounded-lg bg-transparent border border-secondary/30 text-foreground focus:outline-none focus:border-button font-body"
-                                    />
-                                </div>
+                                <ProductImageField
+                                    label="Imagem de Descrição"
+                                    value={formData.descriptionImage}
+                                    onChange={(url) => setFormData((prev) => ({ ...prev, descriptionImage: url }))}
+                                    apiUrl={apiUrl}
+                                    getAuthHeaders={getAuthHeaders}
+                                    onUnauthorized={() => navigate('/admin/login')}
+                                    resolveImageUrl={resolveImageUrl}
+                                />
                             </div>
 
                             <div className="flex flex-col gap-1.5">
@@ -611,11 +795,10 @@ export function AdminProducts() {
                     <div className="w-full max-w-md bg-background border border-secondary/30 rounded-xl p-6 shadow-2xl">
                         <div className="flex items-center gap-3 mb-3">
                             <div
-                                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                                    confirmAction.type === 'DELETE'
-                                        ? 'bg-red-500/15 text-red-500'
-                                        : 'bg-button/15 text-button'
-                                }`}
+                                className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${confirmAction.type === 'DELETE'
+                                    ? 'bg-red-500/15 text-red-500'
+                                    : 'bg-button/15 text-button'
+                                    }`}
                             >
                                 <AlertTriangle className="w-5 h-5" />
                             </div>
@@ -639,11 +822,10 @@ export function AdminProducts() {
                                 type="button"
                                 disabled={isSubmitting}
                                 onClick={executeConfirmedAction}
-                                className={`px-5 py-2 rounded-lg text-white font-bold text-sm transition-opacity flex items-center gap-2 cursor-pointer disabled:opacity-50 ${
-                                    confirmAction.type === 'DELETE'
-                                        ? 'bg-red-600 hover:bg-red-700'
-                                        : 'bg-button hover:opacity-90'
-                                }`}
+                                className={`px-5 py-2 rounded-lg text-white font-bold text-sm transition-opacity flex items-center gap-2 cursor-pointer disabled:opacity-50 ${confirmAction.type === 'DELETE'
+                                    ? 'bg-red-600 hover:bg-red-700'
+                                    : 'bg-button hover:opacity-90'
+                                    }`}
                             >
                                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
                                 Sim, tenho certeza
@@ -652,6 +834,19 @@ export function AdminProducts() {
                     </div>
                 </div>
             )}
+
+            <ProductMediaPickerModal
+                isOpen={mediaTargetField !== null}
+                onClose={() => setMediaTargetField(null)}
+                onSelect={(url) => {
+                    if (mediaTargetField) {
+                        setFormData((prev) => ({ ...prev, [mediaTargetField]: url }));
+                    }
+                }}
+                onUnauthorized={() => navigate('/admin/login')}
+                apiUrl={apiUrl}
+                getAuthHeaders={getAuthHeaders}
+            />
         </div>
     );
 }

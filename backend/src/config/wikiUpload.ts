@@ -101,7 +101,6 @@ const storage = multer.diskStorage({
             (req as Request & { wikiFolderSegments?: string[] }).wikiFolderSegments ?? [];
         const targetDir = resolveSafeWikiDir(segments);
 
-        // Evita sobrescrever silenciosamente uma imagem existente com o mesmo nome
         let finalName = `${safeBase}${ext}`;
         let counter = 1;
         while (fs.existsSync(path.join(targetDir, finalName))) {
